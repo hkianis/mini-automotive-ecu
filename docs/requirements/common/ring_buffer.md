@@ -238,7 +238,17 @@ typedef enum
 
 Internal implementation details should be hidden from users of the module where practical.
 
-If the buffer structure is exposed in the header file, its fields shall be documented as internal and not modified directly by application code.
+The ring buffer attributes shall be private to the module.
+
+The caller shall not have direct access to internal attributes such as:
+
+- Storage pointer
+- Read index
+- Write index
+- Capacity
+- Current size or full flag
+
+The caller shall interact with the ring buffer only through the public API.
 
 ## 8. Data Handling Requirements
 
