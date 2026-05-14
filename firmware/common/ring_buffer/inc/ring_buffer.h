@@ -1,5 +1,5 @@
 #ifndef RING_BUFFER_H
-#define RING_BUFFER
+#define RING_BUFFER_H
 /**
  * @file ring_buffer.h
  * @brief Public interface for the fixed-size ring buffer module.
