@@ -12,4 +12,8 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(ECU_BUILD_TESTS "Build firmware unit tests" ON)
 
+if(ECU_BUILD_TESTS)
+    enable_testing()
+endif()
+
 add_subdirectory(firmware)
