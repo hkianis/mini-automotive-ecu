@@ -390,7 +390,7 @@ Previously stored bytes may remain in memory, but they are no longer considered 
 ### 9.2 Invalid Handle Behavior
 
 The design requires pointer validation before dereferencing any pointer.  
-For query functions that return `bool` or `size_t`, the public API shall document the selected null-pointer policy explicitly during implementation. Recommended first-version behavior:
+For query functions, an invalid, uninitialized, or corrupted handle shall be treated the same as a safe empty/zero state: `rb_is_empty()` returns `true`, `rb_is_full()` returns `false`, and numeric queries return `0`. Recommended first-version behavior:
 
 - `rb_is_empty(NULL)` returns `true`
 - `rb_is_full(NULL)` returns `false`
