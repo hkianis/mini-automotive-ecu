@@ -23,7 +23,7 @@ if ($Clean) {
 
 Write-Host ""
 Write-Host "[1/4] Configuring CMake with coverage..."
-cmake -S . -B $BuildDir -DECU_BUILD_TESTS=ON -DECU_ENABLE_COVERAGE=ON
+cmake -S . -B $BuildDir -G Ninja -DECU_BUILD_TESTS=ON -DECU_ENABLE_COVERAGE=ON
 
 if ($LASTEXITCODE -ne 0) {
     throw "CMake configuration failed."

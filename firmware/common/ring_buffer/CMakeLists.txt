@@ -7,6 +7,11 @@ target_include_directories(ring_buffer
     ${CMAKE_CURRENT_SOURCE_DIR}/inc
 )
 
+target_include_directories(ring_buffer
+    PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/inc_private
+)
+
 target_compile_options(ring_buffer
     PRIVATE
     -Wall

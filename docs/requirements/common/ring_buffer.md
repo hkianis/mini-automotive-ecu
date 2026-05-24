@@ -1,5 +1,7 @@
 # Ring Buffer High-Level Requirements
 
+[TOC]
+
 ## 1. Purpose
 
 This module will provide a fixed-size ring buffer, also known as a circular buffer, for storing and retrieving data elements in FIFO order. The implementation shall be suitable for embedded software use cases where dynamic memory allocation is undesirable and predictable runtime behavior is required.
@@ -212,7 +214,7 @@ bool rb_is_full(const ring_buffer_t *rb);
 size_t rb_size(const ring_buffer_t *rb);
 size_t rb_capacity(const ring_buffer_t *rb);
 size_t rb_free_space(const ring_buffer_t *rb);
-void rb_reset(ring_buffer_t *rb);
+rb_status_t rb_reset(ring_buffer_t *rb);
 ```
 
 The exact function names may differ, but equivalent behavior shall be available.

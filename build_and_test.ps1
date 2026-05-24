@@ -21,7 +21,7 @@ if ($Clean) {
 
 Write-Host ""
 Write-Host "[1/3] Configuring CMake..."
-cmake -S . -B $BuildDir -G Ninja
+cmake -S . -B $BuildDir -G Ninja -DECU_BUILD_TESTS=ON -DECU_ENABLE_COVERAGE=OFF
 
 if ($LASTEXITCODE -ne 0) {
     throw "CMake configuration failed."

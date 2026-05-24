@@ -47,7 +47,7 @@ The first version does not provide:
 | Storage ownership | Caller provides storage memory | Avoids dynamic allocation and lets the integrator control memory placement. |
 | Stored data model | Generic fixed-size elements | Reuses the same module for different element types while preserving deterministic behavior. |
 | Bulk operations in v1 | Not included | Keeps the first implementation small and easier to test. |
-| Buffer structure visibility | Exposed in the public header | Simpler for a small embedded module; fields are documented as internal and shall not be modified directly by application code. |
+| Buffer structure visibility | Hidden from the public header | The public header exposes only an opaque/aligned handle. Internal attributes are defined only in the private header. |
 | Concurrency | No internal synchronization | Keeps the core module portable and small; the caller provides protection when one instance is shared across contexts. |
 | State tracking | Use `count` in addition to `read_index` and `write_index` | Allows use of the full configured capacity and makes empty/full detection explicit. |
 
@@ -85,6 +85,26 @@ The first version does not provide:
 | REQ-RB-031 | Byte-wise copying is used for generic elements. |
 | REQ-RB-032 | Unit tests shall cover all mandatory operations. |
 | REQ-RB-033 | Edge-case tests shall cover all listed boundary conditions. |
+
+| Requirement | Test Function |
+|---|---|
+| REQ-RB-001 | test_rb_init |
+| REQ-RB-002 | test_rb_write_single_data |
+| REQ-RB-003 | test_rb_read_single_data |
+| REQ-RB-004 | test_rb_fifo_ordering |
+| REQ-RB-005 | test_rb_full_detection, test_rb_writing_to_full_buffer |
+| REQ-RB-006 | test_rb_empty_detection, test_rb_reading_from_empty_buffer |
+| REQ-RB-007 | test_rb_capacity_size_queries |
+| REQ-RB-008 | test_rb_size |
+| REQ-RB-009 | test_rb_free_space |
+| REQ-RB-010 | test_rb_reset_behavior |
+| REQ-RB-011 | test_rb_repeated_wrap_around_operations |
+| REQ-RB-012 | test_rb_null_pointers, test_rb_invalid_argument_handling |
+| REQ-RB-013 | sanitizer build, boundary tests |
+| REQ-RB-028 | compile-level check: internal attributes not accessible from public header |
+| REQ-RB-029 | test_rb_fifo_ordering_with_custom_struct |
+| REQ-RB-032 | all unit tests |
+| REQ-RB-033 | edge-case tests |
 
 ---
 
@@ -127,16 +147,11 @@ When an index reaches `capacity - 1`, the next advance wraps it to `0`.
 ### 6.1 Public Types
 
 ```c
-typedef enum
+typedef union
 {
-    RB_OK = 0,
-    RB_ERROR_NULL_POINTER,
-    RB_ERROR_INVALID_ARGUMENT,
-    RB_ERROR_FULL,
-    RB_ERROR_EMPTY
-} rb_status_t;
-
-typedef struct ring_buffer ring_buffer_t;
+    max_align_t align;
+    uint8_t storage[RING_BUFFER_STRUCT_SIZE];
+} ring_buffer_t;
 ```
 
 ### 6.2 Public API
@@ -172,7 +187,7 @@ size_t rb_capacity(
 size_t rb_free_space(
    const ring_buffer_t *rb);
 
-void rb_reset(
+rb_status_t rb_reset(
    ring_buffer_t *rb);
 ```
 
@@ -429,7 +444,7 @@ The byte-copy operation itself copies exactly `element_size` bytes; therefore th
 Per ring buffer instance, the metadata overhead is:
 
 ```text
-sizeof(uint8_t *) +
+sizeof(void *) +
 5 * sizeof(size_t)
 ```
 

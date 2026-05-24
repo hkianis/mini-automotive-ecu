@@ -10,10 +10,24 @@
  *
  * @note This module is not thread-safe unless protected by the caller.
  */
-
+#include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
-#include <stddef.h>
+
+
+/**
+ * @brief Aligned size of the internal ring_buffer structure.
+ *
+ * @details Computes sizeof(void*) + 5*sizeof(size_t) and rounds up to
+ *          sizeof(max_align_t). The public ring_buffer_t handle uses this
+ *          size together with max_align_t to keep the private object properly
+ *          aligned while hiding internal attributes from the caller.
+ */
+#define RB_ALIGN_UP(value, alignment) \
+    ((((value) + ((alignment) - 1u)) / (alignment)) * (alignment))
+
+#define RING_BUFFER_STRUCT_SIZE \
+    RB_ALIGN_UP((sizeof(void *) + (5u * sizeof(size_t))), sizeof(max_align_t))
 
 /**
  * @brief Ring buffer status codes
@@ -31,7 +45,11 @@ typedef enum
 /**
  * @brief Ring buffer typedef
  */
-typedef struct ring_buffer ring_buffer_t;
+typedef union
+{
+    max_align_t align;
+    uint8_t storage[RING_BUFFER_STRUCT_SIZE];
+} ring_buffer_t;
 
 /**
  * @brief Validates arguments and initializes an empty ring buffer instance.
